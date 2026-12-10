@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUCK. Coffee — Secangkir Keberuntungan 24 Jam</title>
+
+    <!-- =====================================================================
+         GOOGLE ANALYTICS 4 (GA4) — Ganti 'G-XXXXXXXXXX' dengan Measurement ID Anda
+    ====================================================================== -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX');
+    </script>
+
+    <!-- Tailwind CSS & Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        luck: {
+                            blue: '#08479E',     /* Biru Kobalt Resmi Logo LUCK. */
+                            dark: '#053273',     /* Biru Hover */
+                            sky: '#F0F6FC',      /* Biru Langit Lembut Latar Sekunder */
+                            border: '#DBEAFE'    /* Garis Pembatas Lembut */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white text-gray-900 flex flex-col min-h-screen antialiased">
+
+    <!-- =====================================================================
+         HEADER & NAVIGASI UTAMA (Tampil di Semua Halaman)
+    ====================================================================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-luck-border">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+            
+            <!-- Logo Orisinal LUCK. -->
+            <button onclick="navigateTo('beranda')" class="flex items-center gap-2 focus:outline-none">
+                <img src="LUCK & CO (15).png" 
+                     alt="Logo LUCK. Coffee" 
+                     onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');"
+                     class="h-12 w-auto object-contain">
+                <!-- Fallback SVG Logo Orisinal jika file gambar lokal belum dimuat -->
+                <div id="logo-fallback" class="hidden flex items-center gap-2">
+                    <svg class="w-8 h-8 text-luck-blue" viewBox="0 0 64 64" fill="currentColor">
+                        <path d="M32 30C32 20 22 10 14 14C6 18 12 30 28 31C12 32 6 44 14 48C22 52 32 42 32 32C32 42 42 52 50 48C58 44 52 32 36 31C52 30 58 18 50 14C42 10 32 20 32 30Z"/>
+                        <path d="M31 32L29 58H33L32 32Z"/>
+                    </svg>
+                    <span class="text-2xl font-extrabold tracking-tight text-luck-blue">LUCK.</span>
+                </div>
+            </button>
+
+            <!-- Menu Navigasi Desktop (4 Halaman Terpisah) -->
+            <nav class="hidden md:flex items-center space-x-7 text-sm font-semibold">
+                <button onclick="navigateTo('beranda')" id="nav-beranda" class="nav-link text-luck-blue border-b-2 border-luck-blue py-1 transition">
+                    Beranda
+                </button>
+                <button onclick="navigateTo('menu')" id="nav-menu" class="nav-link text-gray-600 hover:text-luck-blue py-1 transition">
+                    Menu
+                </button>
+                <button onclick="navigateTo('tentang')" id="nav-tentang" class="nav-link text-gray-600 hover:text-luck-blue py-1 transition">
+                    Tentang Kami
+                </button>
+                <button onclick="navigateTo('lokasi')" id="nav-lokasi" class="nav-link text-gray-600 hover:text-luck-blue py-1 transition">
+                    Lokasi
+                </button>
+            </nav>
+
+            <!-- Tombol Keranjang & Menu Mobile -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleCartModal()" class="bg-luck-blue hover:bg-luck-dark text-white px-4 py-2.5 rounded-full text-sm font-bold transition flex items-center gap-2 shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                    </svg>
+                    <span>Pesanan</span>
+                    <span id="cart-badge" class="bg-white text-luck-blue text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-luck-blue hover:bg-luck-sky focus:outline-none" aria-label="Buka Menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigasi Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-luck-border px-4 pt-2 pb-4 space-y-2">
+            <button onclick="navigateTo('beranda'); toggleMobileMenu();" id="mob-nav-beranda" class="mob-nav-link block w-full text-left px-3 py-2.5 rounded-xl font-semibold text-luck-blue bg-luck-sky">
+                Beranda
+            </button>
+            <button onclick="navigateTo('menu'); toggleMobileMenu();" id="mob-nav-menu" class="mob-nav-link block w-full text-left px-3 py-2.5 rounded-xl font-semibold text-gray-700 hover:bg-luck-sky">
+                Menu
+            </button>
+            <button onclick="navigateTo('tentang'); toggleMobileMenu();" id="mob-nav-tentang" class="mob-nav-link block w-full text-left px-3 py-2.5 rounded-xl font-semibold text-gray-700 hover:bg-luck-sky">
+                Tentang Kami
+            </button>
+            <button onclick="navigateTo('lokasi'); toggleMobileMenu();" id="mob-nav-lokasi" class="mob-nav-link block w-full text-left px-3 py-2.5 rounded-xl font-semibold text-gray-700 hover:bg-luck-sky">
+                Lokasi
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         HALAMAN 1: BERANDA
+    ====================================================================== -->
+    <main id="page-beranda" class="flex-1">
+        
+        <!-- Hero Section -->
+        <section class="bg-gradient-to-b from-luck-sky to-white pt-10 pb-16 md:pt-16 md:pb-24 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto grid md:grid-cols-12 gap-10 items-center">
+                <div class="md:col-span-7 space-y-6">
+                    <!-- Badge Buka 24 Jam -->
+                    <div class="inline-flex items-center gap-2 bg-white border border-luck-border text-luck-blue px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-luck-blue animate-pulse"></span>
+                        <span>Buka 24 Jam Nonstop • Senin – Minggu</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-900 leading-[1.12]">
+                        Secangkir <span class="text-luck-blue">Keberuntungan</span> Kapan Saja.
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
+                        Mulai pagi penuh semangat hingga begadang mengerjakan tugas, <strong>LUCK.</strong> siap menyeduh kopi dan minuman <em>creamy</em> favoritmu selama 24 jam penuh.
+                    </p>
+
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="navigateTo('menu')" class="bg-luck-blue hover:bg-luck-dark text-white px-7 py-3.5 rounded-full font-bold text-sm sm:text-base transition shadow-md">
+                            Lihat Menu Lengkap
+                        </button>
+                        <button onclick="navigateTo('lokasi')" class="bg-white hover:bg-luck-sky text-luck-blue border-2 border-luck-blue px-7 py-3.5 rounded-full font-bold text-sm sm:text-base transition">
+                            Cek Lokasi Kedai
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hero Featured Drink Card -->
+                <div class="md:col-span-5">
+                    <div class="relative bg-white p-3 rounded-3xl shadow-xl border border-luck-border max-w-sm mx-auto">
+                        <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-sky-500 relative">
+                            <img src="img/appel-cloud.jpeg" 
+                                 alt="Appel cloud LUCK. (contoh)" 
+                                 onerror="this.src='https://placehold.co/600x750/08479E/FFFFFF?text=LUCK.+Signature+(contoh)'"
+                                 class="w-full h-full object-cover">
+                            <span class="absolute top-3 right-3 bg-white/90 backdrop-blur text-luck-blue text-[11px] font-bold px-3 py-1 rounded-full">
+                                Foto Produk (contoh)
+                            </span>
+                        </div>
+                        <div class="pt-4 pb-2 px-2 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-luck-blue">Signature Best Seller</p>
+                                <h2 class="text-lg font-extrabold text-gray-900">Appel cloud</h2>
+                            </div>
+                            <span class="bg-luck-sky text-luck-blue font-extrabold text-sm px-3.5 py-1.5 rounded-xl">
+                                Rp 25.000 <span class="font-normal text-xs">(contoh)</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ringkasan Navigasi Cepat Antar Halaman di Beranda -->
+        <section class="py-12 px-4 sm:px-6 max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-luck-sky/60 border border-luck-border rounded-3xl p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-luck-blue">01 / Katalog</span>
+                        <h3 class="text-xl font-extrabold text-gray-900 mt-1">7 Menu Andalan</h3>
+                        <p class="text-sm text-gray-600 mt-2">Jelajahi pilihan kopi susu hingga minuman signature segar seperti <em>Appel cloud</em> dan <em>Luck oreo</em>.</p>
+                    </div>
+                    <button onclick="navigateTo('menu')" class="text-luck-blue font-bold text-sm hover:underline text-left">
+                        Buka Halaman Menu &rarr;
+                    </button>
+                </div>
+
+                <div class="bg-luck-sky/60 border border-luck-border rounded-3xl p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-luck-blue">02 / Cerita Kami</span>
+                        <h3 class="text-xl font-extrabold text-gray-900 mt-1">Tentang LUCK.</h3>
+                        <p class="text-sm text-gray-600 mt-2">Kenali konsep kedai kopi modern kami yang hadir menemani produktivitas tanpa batas waktu.</p>
+                    </div>
+                    <button onclick="navigateTo('tentang')" class="text-luck-blue font-bold text-sm hover:underline text-left">
+                        Baca Tentang Kami &rarr;
+                    </button>
+                </div>
+
+                <div class="bg-luck-sky/60 border border-luck-border rounded-3xl p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-luck-blue">03 / Kunjungan</span>
+                        <h3 class="text-xl font-extrabold text-gray-900 mt-1">Lokasi & Jam 24 Jam</h3>
+                        <p class="text-sm text-gray-600 mt-2">Temukan alamat kedai fiktif kami dan informasi operasional buka 24 jam nonstop setiap hari.</p>
+                    </div>
+                    <button onclick="navigateTo('lokasi')" class="text-luck-blue font-bold text-sm hover:underline text-left">
+                        Lihat Halaman Lokasi &rarr;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =====================================================================
+         HALAMAN 2: MENU (Katalog 7 Minuman Terpisah)
+    ====================================================================== -->
+    <main id="page-menu" class="hidden flex-1 bg-white">
+        <section class="bg-luck-sky py-12 px-4 sm:px-6 border-b border-luck-border">
+            <div class="max-w-6xl mx-auto">
+                <span class="text-luck-blue font-extrabold text-xs uppercase tracking-widest">Daftar Minuman LUCK.</span>
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-gray-900 mt-1">Menu Pilihan</h1>
+                <p class="text-sm sm:text-base text-gray-600 mt-2 max-w-2xl">
+                    Pilih minuman favoritmu dan sesuai selaramu lalu tambahkan ke keranjang simulasi.
+                </p>
+            </div>
+        </section>
+
+        <section class="py-12 px-4 sm:px-6 max-w-6xl mx-auto">
+            <!-- Filter Kategori -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterMenu('all', this)" class="filter-btn bg-luck-blue text-white px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition">
+                        Semua Menu (7)
+                    </button>
+                    <button onclick="filterMenu('coffee', this)" class="filter-btn bg-luck-sky text-luck-blue hover:bg-blue-100 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition">
+                        Kopi (5)
+                    </button>
+                    <button onclick="filterMenu('signature', this)" class="filter-btn bg-luck-sky text-luck-blue hover:bg-blue-100 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition">
+                        Signature (2)
+                    </button>
+                </div>
+
+                <button onclick="toggleCartModal()" class="text-sm font-bold text-luck-blue hover:underline">
+                    Lihat Ringkasan Pesanan &rarr;
+                </button>
+            </div>
+
+            <!-- Grid 7 Produk -->
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Item dirender lewat JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         HALAMAN 3: TENTANG KAMI
+    ====================================================================== -->
+    <main id="page-tentang" class="hidden flex-1 bg-white">
+        <section class="bg-luck-sky py-14 px-4 sm:px-6 border-b border-luck-border">
+            <div class="max-w-4xl mx-auto text-center space-y-4">
+                <span class="inline-block bg-white text-luck-blue border border-luck-border text-xs font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider">
+                    Profil Kedai Fiktif
+                </span>
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-gray-900">Tentang <span class="text-luck-blue">LUCK.</span></h1>
+                <p class="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+                    Kedai kopi modern yang lahir untuk menemani setiap langkah produktif maupun waktu santai Anda—hadir 24 jam penuh dengan racikan kopi dan minuman <em>creamy</em> yang konsisten.
+                </p>
+            </div>
+        </section>
+
+        <section class="py-16 px-4 sm:px-6 max-w-5xl mx-auto space-y-12">
+            <!-- Cerita Filosofi Brand -->
+            <div class="bg-white border border-luck-border rounded-3xl p-8 md:p-10 space-y-4 shadow-sm">
+                <h2 class="text-2xl font-extrabold text-gray-900">Filosofi Semanggi Biru LUCK.</h2>
+                <p class="text-gray-600 leading-relaxed text-sm sm:text-base">
+                    Terinspirasi dari simbol daun semanggi berdaun empat yang melambangkan keberuntungan, <strong>LUCK.</strong> percaya bahwa secangkir minuman yang diracik dengan sepenuh hati dapat mengubah suasana hari menjadi lebih baik. Kami memadukan estetika biru kobalt yang segar dengan kualitas seduhan kopi pilihan yang siap dinikmati kapan saja.
+                </p>
+            </div>
+
+            <!-- 3 Poin Keunggulan -->
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white border border-luck-border rounded-2xl p-6 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-luck-sky text-luck-blue flex items-center justify-center font-extrabold text-lg mb-4">
+                        24H
+                    </div>
+                    <h3 class="text-lg font-extrabold text-gray-900 mb-2">Operasional 24 Jam (contoh)</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Siap melayani kebutuhan kafein pagi hari maupun teman diskusi larut malam setiap hari tanpa libur (contoh).
+                    </p>
+                </div>
+
+                <div class="bg-white border border-luck-border rounded-2xl p-6 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-luck-sky text-luck-blue flex items-center justify-center font-extrabold text-lg mb-4">
+                        ☘️
+                    </div>
+                    <h3 class="text-lg font-extrabold text-gray-900 mb-2">Racikan Signature (contoh)</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Dari kesegaran buah pada <em>Appel cloud</em> hingga gurihnya <em>Luck butterscotch</em>, diracik segar per gelas (contoh).
+                    </p>
+                </div>
+
+                <div class="bg-white border border-luck-border rounded-2xl p-6 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-luck-sky text-luck-blue flex items-center justify-center font-extrabold text-lg mb-4">
+                        ⚡
+                    </div>
+                    <h3 class="text-lg font-extrabold text-gray-900 mb-2">Ruang Kerja Nyaman (contoh)</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">
+                        Dilengkapi stopkontak di setiap sudut meja dan koneksi Wi-Fi berkecepatan tinggi untuk mahasiswa & pekerja (contoh).
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-4 pt-2">
+                <button onclick="navigateTo('menu')" class="bg-luck-blue hover:bg-luck-dark text-white font-bold py-3.5 px-7 rounded-full transition">
+                    Jelajahi Menu Kami
+                </button>
+                <button onclick="navigateTo('lokasi')" class="bg-luck-sky hover:bg-blue-100 text-luck-blue font-bold py-3.5 px-7 rounded-full transition">
+                    Lihat Lokasi Kedai
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         HALAMAN 4: LOKASI & JAM OPERASIONAL (24 JAM)
+    ====================================================================== -->
+    <main id="page-lokasi" class="hidden flex-1 bg-white">
+        <section class="bg-luck-sky py-14 px-4 sm:px-6 border-b border-luck-border">
+            <div class="max-w-4xl mx-auto text-center space-y-4">
+                <span class="inline-block bg-white text-luck-blue border border-luck-border text-xs font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider">
+                    Kunjungi Kedai Kami
+                </span>
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-gray-900">Lokasi & <span class="text-luck-blue">Jam Buka</span></h1>
+                <p class="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto">
+                    Pintu kami selalu terbuka 24 jam setiap hari untuk menemani aktivitas Anda (informasi di bawah bersifat rekaan).
+                </p>
+            </div>
+        </section>
+
+        <section class="py-16 px-4 sm:px-6 max-w-5xl mx-auto">
+            <div class="grid md:grid-cols-12 gap-8 items-stretch">
+                <!-- Detail Alamat & Jam Buka -->
+                <div class="md:col-span-7 bg-white border border-luck-border rounded-3xl p-8 space-y-6 shadow-sm">
+                    <div class="inline-flex items-center gap-2 bg-luck-sky text-luck-blue px-3.5 py-1.5 rounded-full text-xs font-extrabold">
+                        <span class="w-2 h-2 rounded-full bg-luck-blue animate-ping"></span>
+                        <span>STATUS: BUKA 24 JAM (contoh)</span>
+                    </div>
+
+                    <div class="space-y-5 text-sm sm:text-base">
+                        <div class="border-b border-gray-100 pb-4">
+                            <h2 class="font-extrabold text-luck-blue text-xs uppercase tracking-wider mb-1">Alamat Gerai Utama (contoh)</h2>
+                            <p class="font-bold text-gray-900 text-lg">LUCK. Coffee Flagship Store</p>
+                            <p class="text-gray-600 mt-1">Jl. Merdeka Raya No. 88, Kecamatan Tingkir, Kota Salatiga, Jawa Tengah 50741 <span class="text-xs text-gray-400">(contoh)</span></p>
+                        </div>
+
+                        <div class="border-b border-gray-100 pb-4">
+                            <h2 class="font-extrabold text-luck-blue text-xs uppercase tracking-wider mb-1">Jam Operasional (contoh)</h2>
+                            <p class="font-bold text-gray-900">Senin – Minggu: Buka 24 Jam Nonstop <span class="text-xs font-normal text-gray-500">(contoh)</span></p>
+                            <p class="text-xs text-gray-500 mt-1">Layanan dine-in dan takeaway tersedia sepanjang hari dan malam (contoh).</p>
+                        </div>
+
+                        <div>
+                            <h2 class="font-extrabold text-luck-blue text-xs uppercase tracking-wider mb-1">Kontak Informasi Rekaan (contoh)</h2>
+                            <p class="text-gray-700">Email: halo@luckcoffee-fiktif.example <span class="text-xs text-gray-400">(contoh)</span></p>
+                            <p class="text-xs text-gray-500 mt-1">*Sesuai ketentuan proyek, website ini tidak mencantumkan nomor WhatsApp maupun rekening pembayaran sungguhan.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ilustrasi Peta / Denah Lokasi Rekaan -->
+                <div class="md:col-span-5 bg-luck-sky border border-luck-border rounded-3xl p-6 flex flex-col justify-between text-center">
+                    <div class="bg-white rounded-2xl p-6 border border-luck-border flex-1 flex flex-col items-center justify-center space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-luck-blue text-white flex items-center justify-center shadow-md">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-extrabold text-gray-900">Area Pusat Kota Salatiga (contoh)</h3>
+                        <p class="text-xs text-gray-500 leading-relaxed">
+                            Berjarak ±5 menit dari area kampus dan pusat aktivitas kota, dengan area parkir luas untuk motor & mobil (contoh).
+                        </p>
+                    </div>
+
+                    <button onclick="navigateTo('menu')" class="mt-5 w-full bg-luck-blue hover:bg-luck-dark text-white font-bold py-3.5 px-6 rounded-xl transition">
+                        Pesan Simulasi Menu Sekarang
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         HALAMAN 5: HALAMAN TERIMA KASIH (Tujuan Tombol Pesan Tanpa Data Pribadi)
+    ====================================================================== -->
+    <main id="page-terimakasih" class="hidden flex-1 bg-luck-sky/50 flex items-center justify-center py-16 px-4 sm:px-6">
+        <div class="max-w-lg w-full bg-white border border-luck-border rounded-3xl p-8 sm:p-10 text-center shadow-lg space-y-6">
+            
+            <!-- Ikon Konfirmasi Biru LUCK. -->
+            <div class="w-20 h-20 mx-auto rounded-full bg-luck-sky text-luck-blue flex items-center justify-center">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+
+            <div class="space-y-2">
+                <span class="inline-block bg-luck-sky text-luck-blue text-xs font-extrabold px-3 py-1 rounded-full">
+                    Kode Simulasi: <span id="order-code">#LCK-2401 (contoh)</span>
+                </span>
+                <h1 class="text-3xl font-extrabold text-gray-900">Terima Kasih!</h1>
+                <p class="text-gray-600 text-sm sm:text-base leading-relaxed">
+                    Simulasi pesanan Anda di <strong>LUCK. Coffee</strong> telah berhasil dicatat. Karena ini adalah prototipe website fiktif, tidak ada data pribadi yang disimpan dan tidak ada transaksi pembayaran sungguhan.
+                </p>
+            </div>
+
+            <!-- Ringkasan Item yang Dipesan -->
+            <div id="thankyou-summary" class="bg-luck-sky rounded-2xl p-4 text-left text-xs sm:text-sm text-gray-700 space-y-1.5 border border-luck-border">
+                <!-- Diisi otomatis via JS -->
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                <button onclick="navigateTo('beranda')" class="flex-1 bg-luck-blue hover:bg-luck-dark text-white font-bold py-3.5 px-6 rounded-xl transition">
+                    Kembali ke Beranda
+                </button>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSc_IU-R55k91yCKa0iK86Sgc4UvPvoVGUMNkMFUdVsAZGUWNQ/viewform?usp=header" 
+                   target="_blank" 
+                   rel="noopener noreferrer"
+                   class="flex-1 bg-white hover:bg-luck-sky text-luck-blue border-2 border-luck-blue font-bold py-3.5 px-6 rounded-xl transition">
+                    Isi Kuesioner
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         FOOTER WAJIB (Tampil di Bagian Bawah Setiap Halaman)
+    ====================================================================== -->
+    <footer class="bg-luck-blue text-white mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-8 border-b border-blue-700/60">
+                <div>
+                    <span class="text-2xl font-extrabold tracking-tight">LUCK.</span>
+                    <p class="text-blue-100 text-sm mt-1">Buka 24 Jam Nonstop • Secangkir Keberuntungan Kapan Saja (contoh)</p>
+                </div>
+
+                <!-- Tautan Wajib Google Form Pengunjung -->
+                <div class="flex flex-wrap items-center gap-4">
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSc_IU-R55k91yCKa0iK86Sgc4UvPvoVGUMNkMFUdVsAZGUWNQ/viewform?usp=header" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       class="inline-flex items-center gap-2 bg-white text-luck-blue hover:bg-luck-sky font-bold text-sm px-5 py-2.5 rounded-full transition shadow-sm">
+                        <span>Isi kuesioner pengunjung</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Teks Disclaimer Wajib Proyek Kuliah -->
+            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs sm:text-sm text-blue-100">
+                <p class="font-semibold text-white text-center sm:text-left">
+                    Prototipe proyek kuliah Web Development Lab. Bisnis bersifat fiktif.
+                </p>
+                <p class="text-blue-200 text-xs">
+                    &copy; 2026 LUCK. Coffee (contoh)
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL KERANJANG PESANAN (Tanpa Formulir Input Data Pribadi)
+    ====================================================================== -->
+    <div id="cart-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-luck-border space-y-5">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-4">
+                <div>
+                    <h3 class="text-xl font-extrabold text-gray-900">Pesanan Anda</h3>
+                    <p class="text-xs text-gray-500">Simulasi pemesanan tanpa input data pribadi</p>
+                </div>
+                <button onclick="toggleCartModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center font-bold">
+                    &times;
+                </button>
+            </div>
+
+            <div id="cart-items-list" class="max-h-64 overflow-y-auto space-y-3">
+                <!-- Daftar item keranjang dirender via JS -->
+            </div>
+
+            <div id="cart-empty-msg" class="hidden bg-luck-sky text-luck-blue text-xs font-semibold p-3 rounded-xl text-center">
+                Silakan pilih minimal 1 menu terlebih dahulu sebelum memesan.
+            </div>
+
+            <div class="border-t border-gray-100 pt-4 space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm font-semibold text-gray-600">Total Estimasi <span class="text-xs">(contoh)</span></span>
+                    <span id="cart-total-price" class="text-xl font-extrabold text-luck-blue">Rp 0</span>
+                </div>
+
+                <!-- Tombol Pesan Langsung ke Halaman Terima Kasih (Tanpa Rekening / Tanpa WA) -->
+                <button onclick="submitOrderToThankYouPage()" class="w-full bg-luck-blue hover:bg-luck-dark text-white font-bold py-3.5 rounded-2xl transition shadow-md">
+                    Pesan Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifikasi Toast Ringan saat Tambah Menu -->
+    <div id="toast-notif" class="fixed bottom-6 right-6 z-50 bg-luck-blue text-white px-5 py-3 rounded-2xl shadow-lg text-sm font-bold transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        Menu ditambahkan ke pesanan!
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIKA MENU, KERANJANG & NAVIGASI HALAMAN
+    ====================================================================== -->
+    <script>
+        // Data 7 Menu Sesuai Urutan & Gambar Asli (Semua ditandai contoh)
+        const menuItems = [
+            {
+                id: 1,
+                name: "Appel cloud",
+                category: "signature",
+                categoryLabel: "Signature",
+                price: 25000,
+                desc: "Perpaduan sari buah apel segar di lapisan bawah, kopi pilihan, dan cream foam lembut di atasnya (contoh).",
+                image: "img/appel-cloud.jpeg",
+                fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=Appel+cloud+(contoh)"
+            },
+            {
+                id: 2,
+                name: "Luck oreo",
+                category: "signature",
+                categoryLabel: "kopi / signature",
+                price: 26000,
+                desc: "Susu creamy yang diblender dengan remahan biskuit cokelat hitam dan sentuhan espresso (contoh).",
+                image: "img/luck-oreo.jpeg",
+                fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=Luck+oreo+(contoh)"
+            },
+            {
+                id: 3,
+                name: "Luck caramel",
+                category: "coffee",
+                categoryLabel: "Kopi",
+                price: 25000,
+                desc: "Kopi susu house blend dengan lelehan saus karamel manis legit di dinding gelas (contoh).",
+                image: "img/luck-caramel.jpeg",
+                fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=Luck+caramel+(contoh)"
+            },
+            {
+                id: 4,
+                name: "Luck palm",
+                category: "coffee",
+                categoryLabel: "Kopi",
+                price: 23000,
+                desc: "Kopi susu andalan LUCK. dengan campuran gula aren organik pekat yang aromatik (contoh).",
+                image: "img/luck-palm.jpeg",
+                fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=Luck+palm+(contoh)"
+            },
+            {
+                id: 5,
+                name: "americano",
+                category: "coffee",
+                categoryLabel: "Kopi",
+                price: 20000,
+                desc: "Ekstraksi ganda biji kopi Arabika pilihan dengan es batu bening yang menyegarkan (contoh).",
+                image: "img/americano.jpeg",
+                fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=americano+(contoh)"
+            },
+            {
+                id: 6,
+                name: "Luck vanilla",
+                category: "coffee",
+                categoryLabel: "Kopi",
+                price: 24000,
+                desc: "Lapisan espresso pekat berpadu dengan susu vanila putih lembut yang menenangkan (contoh).",
+                image: "img/luck-vanilla.jpeg",
+                fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=Luck+vanilla+(contoh)"
+            },
+            {
+                id: 7,
+                name: "Luck butterscotch",
+                category: "coffee",
+                categoryLabel: "Kopi",
+                price: 26000,
+                desc: "Kopi susu creamy dengan cita rasa gurih-manis butterscotch dan taburan remah renyah (contoh).",
+                image: "img/luck-butterscotch.jpeg",
+                fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=Luck+butterscotch+(contoh)"
+            }
+        ];
+
+        let cart = [];
+
+        // Render Katalog Menu
+        function renderMenuGrid(filter = 'all') {
+            const grid = document.getElementById('menu-grid');
+            const filtered = filter === 'all' 
+                ? menuItems 
+                : menuItems.filter(item => item.category === filter);
+
+            grid.innerHTML = filtered.map(item => `
+                <article class="bg-white border border-luck-border rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                    <div class="relative aspect-[4/5] bg-sky-500 overflow-hidden">
+                        <img src="${item.image}" 
+                             alt="${item.name} (contoh)" 
+                             onerror="this.src='${item.fallback}'"
+                             class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 bg-luck-blue text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                            ${item.categoryLabel}
+                        </span>
+                        <span class="absolute bottom-2.5 right-2.5 bg-white/90 text-gray-700 text-[10px] font-semibold px-2.5 py-0.5 rounded-full">
+                            Foto (contoh)
+                        </span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-gray-900">${item.name}</h3>
+                            <p class="text-xs sm:text-sm text-gray-600 mt-1.5 leading-relaxed">${item.desc}</p>
+                        </div>
+                        <div class="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-base font-extrabold text-luck-blue">Rp ${item.price.toLocaleString('id-ID')}</p>
+                                <p class="text-[11px] text-gray-400">Harga (contoh)</p>
+                            </div>
+                            <button onclick="addToCart(${item.id})" class="bg-luck-sky hover:bg-luck-blue text-luck-blue hover:text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">
+                                + Tambah
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Filter Kategori Menu
+        function filterMenu(category, btnEl) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-luck-blue', 'text-white');
+                btn.classList.add('bg-luck-sky', 'text-luck-blue');
+            });
+            btnEl.classList.remove('bg-luck-sky', 'text-luck-blue');
+            btnEl.classList.add('bg-luck-blue', 'text-white');
+            renderMenuGrid(category);
+        }
+
+        // Tambah Item ke Keranjang
+        function addToCart(id) {
+            const product = menuItems.find(m => m.id === id);
+            const existing = cart.find(c => c.id === id);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            updateCartUI();
+            showToast(`"${product.name}" ditambahkan`);
+        }
+
+        // Ubah Jumlah Item di Keranjang
+        function changeQty(id, delta) {
+            const index = cart.findIndex(c => c.id === id);
+            if (index === -1) return;
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        // Perbarui Tampilan Keranjang
+        function updateCartUI() {
+            const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+            document.getElementById('cart-badge').innerText = totalQty;
+
+            const listEl = document.getElementById('cart-items-list');
+            const totalEl = document.getElementById('cart-total-price');
+            const emptyMsg = document.getElementById('cart-empty-msg');
+
+            if (cart.length === 0) {
+                listEl.innerHTML = `<p class="text-sm text-gray-500 text-center py-8">Keranjang pesanan masih kosong.</p>`;
+                totalEl.innerText = 'Rp 0';
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            let totalPrice = 0;
+
+            listEl.innerHTML = cart.map(item => {
+                const subtotal = item.price * item.qty;
+                totalPrice += subtotal;
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-luck-sky/60 p-3 rounded-2xl border border-luck-border">
+                        <div>
+                            <p class="font-bold text-sm text-gray-900">${item.name}</p>
+                            <p class="text-xs text-luck-blue font-semibold">Rp ${item.price.toLocaleString('id-ID')} (contoh)</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-white border border-luck-border text-luck-blue font-bold hover:bg-luck-blue hover:text-white transition">-</button>
+                            <span class="text-sm font-extrabold w-5 text-center">${item.qty}</span>
+                            <button onclick="changeQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-white border border-luck-border text-luck-blue font-bold hover:bg-luck-blue hover:text-white transition">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.innerText = `Rp ${totalPrice.toLocaleString('id-ID')}`;
+        }
+
+        // Buka / Tutup Modal Keranjang
+        function toggleCartModal() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        // Proses Tombol Pesan -> Langsung ke Halaman Terima Kasih (Tanpa Data Pribadi / Rekening / WA)
+        function submitOrderToThankYouPage() {
+            if (cart.length === 0) {
+                document.getElementById('cart-empty-msg').classList.remove('hidden');
+                return;
+            }
+
+            // Buat ringkasan pesanan di halaman Terima Kasih
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('order-code').innerText = `#LCK-${randomNum} (contoh)`;
+
+            let total = 0;
+            const summaryHTML = cart.map(item => {
+                const sub = item.price * item.qty;
+                total += sub;
+                return `<div class="flex justify-between">
+                    <span>${item.qty}x ${item.name}</span>
+                    <span class="font-bold">Rp ${sub.toLocaleString('id-ID')} (contoh)</span>
+                </div>`;
+            }).join('');
+
+            document.getElementById('thankyou-summary').innerHTML = `
+                <p class="font-extrabold text-luck-blue border-b border-luck-border pb-1.5 mb-2">Ringkasan Simulasi Pesanan:</p>
+                ${summaryHTML}
+                <div class="flex justify-between border-t border-luck-border pt-2 mt-2 font-extrabold text-gray-900">
+                    <span>Total Estimasi</span>
+                    <span>Rp ${total.toLocaleString('id-ID')} (contoh)</span>
+                </div>
+            `;
+
+            // Reset keranjang dan pindah ke halaman Terima Kasih
+            cart = [];
+            updateCartUI();
+            toggleCartModal();
+            navigateTo('terimakasih');
+        }
+
+        // Navigasi Antar Halaman (Beranda, Menu, Tentang, Lokasi, Terima Kasih) + Tracking GA4 Page View
+        function navigateTo(pageName) {
+            const pages = ['beranda', 'menu', 'tentang', 'lokasi', 'terimakasih'];
+            pages.forEach(p => {
+                const pageEl = document.getElementById(`page-${p}`);
+                if (pageEl) pageEl.classList.add('hidden');
+            });
+            const targetPage = document.getElementById(`page-${pageName}`);
+            if (targetPage) targetPage.classList.remove('hidden');
+
+            // Update status aktif navbar desktop
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('text-luck-blue', 'border-b-2', 'border-luck-blue');
+                link.classList.add('text-gray-600');
+            });
+            const activeLink = document.getElementById(`nav-${pageName}`);
+            if (activeLink) {
+                activeLink.classList.remove('text-gray-600');
+                activeLink.classList.add('text-luck-blue', 'border-b-2', 'border-luck-blue');
+            }
+
+            // Update status aktif navbar mobile
+            document.querySelectorAll('.mob-nav-link').forEach(link => {
+                link.classList.remove('text-luck-blue', 'bg-luck-sky');
+                link.classList.add('text-gray-700');
+            });
+            const activeMobLink = document.getElementById(`mob-nav-${pageName}`);
+            if (activeMobLink) {
+                activeMobLink.classList.remove('text-gray-700');
+                activeMobLink.classList.add('text-luck-blue', 'bg-luck-sky');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Kirim virtual page_view ke Google Analytics 4 setiap pindah halaman
+            if (typeof gtag === 'function') {
+                gtag('event', 'page_view', {
+                    page_title: `LUCK. - ${pageName.toUpperCase()}`,
+                    page_location: `${window.location.origin}/#${pageName}`
+                });
+            }
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-notif');
+            toast.innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2000);
+        }
+
+        // Inisialisasi Halaman
+        renderMenuGrid();
+        updateCartUI();
+    </script>
+</body>
+</html>
