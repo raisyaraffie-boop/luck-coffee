@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUCK. Coffee — Secangkir Keberuntungan 24 Jam & Self-Order</title>
+
+    <!-- =====================================================================
+         GOOGLE ANALYTICS 4 (GA4) — Ganti 'G-XXXXXXXXXX' dengan Measurement ID Anda
+    ====================================================================== -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-XXXXXXXXXX');
+    </script>
+
+    <!-- Tailwind CSS & Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        luck: {
+                            blue: '#08479E',     /* Biru Kobalt Resmi Logo LUCK. */
+                            dark: '#053273',     /* Biru Hover */
+                            sky: '#F0F6FC',      /* Biru Langit Lembut Latar Sekunder */
+                            border: '#DBEAFE'    /* Garis Pembatas Lembut */
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes buzzPager {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-6px) rotate(-2deg); }
+            40% { transform: translateX(6px) rotate(2deg); }
+            60% { transform: translateX(-6px) rotate(-2deg); }
+            80% { transform: translateX(6px) rotate(2deg); }
+        }
+        .pager-buzzing {
+            animation: buzzPager 0.45s ease-in-out infinite;
+            box-shadow: 0 0 0 8px rgba(8, 71, 158, 0.25);
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-900 flex flex-col min-h-screen antialiased">
+
+    <!-- =====================================================================
+         HEADER & NAVIGASI UTAMA (Tampil di Semua Halaman)
+    ====================================================================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-luck-border">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+            
+            <!-- Logo Orisinal LUCK. -->
+            <button onclick="navigateTo('beranda')" class="flex items-center gap-2 focus:outline-none">
+                <img src="LUCK & CO (15).png" 
+                     alt="Logo LUCK. Coffee" 
+                     onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');"
+                     class="h-12 w-auto object-contain">
+                <div id="logo-fallback" class="hidden flex items-center gap-2">
+                    <svg class="w-8 h-8 text-luck-blue" viewBox="0 0 64 64" fill="currentColor">
+                        <path d="M32 30C32 20 22 10 14 14C6 18 12 30 28 31C12 32 6 44 14 48C22 52 32 42 32 32C32 42 42 52 50 48C58 44 52 32 36 31C52 30 58 18 50 14C42 10 32 20 32 30Z"/>
+                        <path d="M31 32L29 58H33L32 32Z"/>
+                    </svg>
+                    <span class="text-2xl font-extrabold tracking-tight text-luck-blue">LUCK.</span>
+                </div>
+            </button>
+
+            <!-- Menu Navigasi Desktop -->
+            <nav class="hidden md:flex items-center space-x-7 text-sm font-semibold">
+                <button onclick="navigateTo('beranda')" id="nav-beranda" class="nav-link text-luck-blue border-b-2 border-luck-blue py-1 transition">
+                    Beranda
+                </button>
+                <button onclick="navigateTo('menu')" id="nav-menu" class="nav-link text-gray-600 hover:text-luck-blue py-1 transition">
+                    Menu & Self-Order
+                </button>
+                <button onclick="navigateTo('tentang')" id="nav-tentang" class="nav-link text-gray-600 hover:text-luck-blue py-1 transition">
+                    Tentang Kami
+                </button>
+                <button onclick="navigateTo('lokasi')" id="nav-lokasi" class="nav-link text-gray-600 hover:text-luck-blue py-1 transition">
+                    Lokasi
+                </button>
+            </nav>
+
+            <!-- Tombol Keranjang & Menu Mobile -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleCartModal()" class="bg-luck-blue hover:bg-luck-dark text-white px-4 py-2.5 rounded-full text-sm font-bold transition flex items-center gap-2 shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                    </svg>
+                    <span>Pesanan</span>
+                    <span id="cart-badge" class="bg-white text-luck-blue text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-luck-blue hover:bg-luck-sky focus:outline-none" aria-label="Buka Menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bar Status Scan Barcode Meja -> Self-Order -->
+        <div class="bg-luck-sky border-t border-luck-border py-2 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 font-bold text-luck-blue">
+                    <span class="w-2 h-2 rounded-full bg-luck-blue animate-pulse"></span>
+                    <span id="table-status-banner">Barcode Meja Terdeteksi • Meja 04 (contoh)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleBarcodeModal()" class="bg-white hover:bg-blue-50 border border-luck-border text-luck-blue font-bold rounded-lg px-2.5 py-1 text-xs transition">
+                        Lihat Barcode Meja
+                    </button>
+                    <select id="table-selector" onchange="simulateScanBarcode(this.value)" class="bg-white border border-luck-border text-luck-blue font-bold rounded-lg px-2.5 py-1 text-xs focus:outline-none">
+                        <option value="01">Scan Meja 01</option>
+                        <option value="02">Scan Meja 02</option>
+                        <option value="03">Scan Meja 03</option>
+                        <option value="04" selected>Scan Meja 04</option>
+                        <option value="05">Scan Meja 05</option>
+                        <option value="06">Scan Meja 06</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigasi Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-luck-border px-4 pt-2 pb-4 space-y-2">
+            <button onclick="navigateTo('beranda'); toggleMobileMenu();" id="mob-nav-beranda" class="mob-nav-link block w-full text-left px-3 py-2.5 rounded-xl font-semibold text-luck-blue bg-luck-sky">
+                Beranda
+            </button>
+            <button onclick="navigateTo('menu'); toggleMobileMenu();" id="mob-nav-menu" class="mob-nav-link block w-full text-left px-3 py-2.5 rounded-xl font-semibold text-gray-700 hover:bg-luck-sky">
+                Menu & Self-Order
+            </button>
+            <button onclick="navigateTo('tentang'); toggleMobileMenu();" id="mob-nav-tentang" class="mob-nav-link block w-full text-left px-3 py-2.5 rounded-xl font-semibold text-gray-700 hover:bg-luck-sky">
+                Tentang Kami
+            </button>
+            <button onclick="navigateTo('lokasi'); toggleMobileMenu();" id="mob-nav-lokasi" class="mob-nav-link block w-full text-left px-3 py-2.5 rounded-xl font-semibold text-gray-700 hover:bg-luck-sky">
+                Lokasi
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         HALAMAN 1: BERANDA
+    ====================================================================== -->
+    <main id="page-beranda" class="flex-1">
+        <section class="bg-gradient-to-b from-luck-sky to-white pt-10 pb-16 md:pt-16 md:pb-24 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto grid md:grid-cols-12 gap-10 items-center">
+                <div class="md:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-white border border-luck-border text-luck-blue px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-luck-blue animate-pulse"></span>
+                        <span>Buka 24 Jam Nonstop • Scan Barcode & Self-Order</span>
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-gray-900 leading-[1.12]">
+                        Secangkir <span class="text-luck-blue">Keberuntungan</span> Kapan Saja.
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
+                        Cukup <strong>scan barcode di meja</strong>, pilih menu dengan konsep <strong>Self-Order</strong>, selesaikan pembayaran <strong>QRIS</strong>, dan pesanan otomatis diteruskan ke kasir & barista kami 24 jam penuh.
+                    </p>
+
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="simulateScanBarcode(activeTable)" class="bg-luck-blue hover:bg-luck-dark text-white px-7 py-3.5 rounded-full font-bold text-sm sm:text-base transition shadow-md">
+                            Simulasi Scan Barcode & Pesan
+                        </button>
+                        <button onclick="toggleBarcodeModal()" class="bg-white hover:bg-luck-sky text-luck-blue border-2 border-luck-blue px-7 py-3.5 rounded-full font-bold text-sm sm:text-base transition">
+                            Tampilkan QR Barcode Meja
+                        </button>
+                    </div>
+
+                    <!-- Alur 4 Langkah Jelas -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4">
+                        <div class="bg-white border border-luck-border rounded-2xl p-3 shadow-xs">
+                            <p class="text-xs font-extrabold text-luck-blue">1. Scan Barcode</p>
+                            <p class="text-[11px] text-gray-600 mt-1">Scan QR meja untuk buka menu.</p>
+                        </div>
+                        <div class="bg-white border border-luck-border rounded-2xl p-3 shadow-xs">
+                            <p class="text-xs font-extrabold text-luck-blue">2. Self-Order Menu</p>
+                            <p class="text-[11px] text-gray-600 mt-1">Pilih minuman & level es/gula.</p>
+                        </div>
+                        <div class="bg-white border border-luck-border rounded-2xl p-3 shadow-xs">
+                            <p class="text-xs font-extrabold text-luck-blue">3. Bayar QRIS</p>
+                            <p class="text-[11px] text-gray-600 mt-1">Selesaikan pembayaran QRIS (contoh).</p>
+                        </div>
+                        <div class="bg-white border border-luck-border rounded-2xl p-3 shadow-xs">
+                            <p class="text-xs font-extrabold text-luck-blue">4. Masuk Barista</p>
+                            <p class="text-[11px] text-gray-600 mt-1">Pesanan dikirim ke kasir & barista.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md:col-span-5">
+                    <div class="relative bg-white p-3 rounded-3xl shadow-xl border border-luck-border max-w-sm mx-auto">
+                        <div class="aspect-[4/5] rounded-2xl overflow-hidden bg-sky-500 relative">
+                            <img src="img/appel-cloud.jpeg" 
+                                 alt="Appel cloud LUCK. (contoh)" 
+                                 onerror="this.src='https://placehold.co/600x750/08479E/FFFFFF?text=LUCK.+Signature+(contoh)'"
+                                 class="w-full h-full object-cover">
+                            <span class="absolute top-3 right-3 bg-white/90 backdrop-blur text-luck-blue text-[11px] font-bold px-3 py-1 rounded-full">
+                                Foto Produk (contoh)
+                            </span>
+                        </div>
+                        <div class="pt-4 pb-2 px-2 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold uppercase tracking-wider text-luck-blue">Signature Best Seller</p>
+                                <h2 class="text-lg font-extrabold text-gray-900">Appel cloud</h2>
+                            </div>
+                            <span class="bg-luck-sky text-luck-blue font-extrabold text-sm px-3.5 py-1.5 rounded-xl">
+                                Rp 25.000 <span class="font-normal text-xs">(contoh)</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-12 px-4 sm:px-6 max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-luck-sky/60 border border-luck-border rounded-3xl p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-luck-blue">01 / Self-Order</span>
+                        <h3 class="text-xl font-extrabold text-gray-900 mt-1">7 Menu Andalan</h3>
+                        <p class="text-sm text-gray-600 mt-2">Pesan langsung dari meja dengan pilihan level es, level gula, dan pembayaran QRIS (contoh).</p>
+                    </div>
+                    <button onclick="navigateTo('menu')" class="text-luck-blue font-bold text-sm hover:underline text-left">
+                        Buka Halaman Menu &rarr;
+                    </button>
+                </div>
+
+                <div class="bg-luck-sky/60 border border-luck-border rounded-3xl p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-luck-blue">02 / Cerita Kami</span>
+                        <h3 class="text-xl font-extrabold text-gray-900 mt-1">Tentang LUCK.</h3>
+                        <p class="text-sm text-gray-600 mt-2">Kenali konsep kedai kopi modern kami yang hadir menemani produktivitas tanpa batas waktu.</p>
+                    </div>
+                    <button onclick="navigateTo('tentang')" class="text-luck-blue font-bold text-sm hover:underline text-left">
+                        Baca Tentang Kami &rarr;
+                    </button>
+                </div>
+
+                <div class="bg-luck-sky/60 border border-luck-border rounded-3xl p-6 flex flex-col justify-between space-y-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-luck-blue">03 / Kunjungan</span>
+                        <h3 class="text-xl font-extrabold text-gray-900 mt-1">Lokasi & Jam 24 Jam</h3>
+                        <p class="text-sm text-gray-600 mt-2">Temukan alamat kedai fiktif kami dan informasi operasional buka 24 jam nonstop setiap hari.</p>
+                    </div>
+                    <button onclick="navigateTo('lokasi')" class="text-luck-blue font-bold text-sm hover:underline text-left">
+                        Lihat Halaman Lokasi &rarr;
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         HALAMAN 2: MENU & SELF-ORDER DINE-IN
+    ====================================================================== -->
+    <main id="page-menu" class="hidden flex-1 bg-white">
+        <section class="bg-luck-sky py-10 px-4 sm:px-6 border-b border-luck-border">
+            <div class="max-w-6xl mx-auto space-y-5">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <span class="text-luck-blue font-extrabold text-xs uppercase tracking-widest">Self-Order Dine-In • LUCK.</span>
+                        <h1 class="text-3xl sm:text-5xl font-extrabold text-gray-900 mt-1">Menu Pilihan</h1>
+                        <p class="text-sm sm:text-base text-gray-600 mt-2 max-w-2xl">
+                            Pilih minuman, atur <strong>Level Es</strong> dan <strong>Level Gula</strong>, lalu lanjut ke pembayaran <strong>QRIS (contoh)</strong> agar pesanan diteruskan ke kasir & barista.
+                        </p>
+                    </div>
+                    <div class="bg-white border border-luck-border rounded-2xl px-4 py-3 text-xs">
+                        <p class="text-gray-500">Hasil Scan Barcode Meja:</p>
+                        <p id="menu-table-indicator" class="text-base font-extrabold text-luck-blue">Meja 04 (contoh)</p>
+                    </div>
+                </div>
+
+                <!-- Stepper Alur Pemesanan di Atas Menu -->
+                <div class="grid grid-cols-4 gap-2 bg-white border border-luck-border rounded-2xl p-3 text-center text-[11px] sm:text-xs font-bold">
+                    <div class="text-luck-blue bg-luck-sky rounded-xl py-2 px-1">✓ 1. Scan Barcode</div>
+                    <div class="text-white bg-luck-blue rounded-xl py-2 px-1">2. Pilih Menu</div>
+                    <div class="text-gray-500 py-2 px-1">3. Bayar QRIS</div>
+                    <div class="text-gray-500 py-2 px-1">4. Dikirim ke Barista</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-12 px-4 sm:px-6 max-w-6xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterMenu('all', this)" class="filter-btn bg-luck-blue text-white px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition">
+                        Semua Menu (7)
+                    </button>
+                    <button onclick="filterMenu('coffee', this)" class="filter-btn bg-luck-sky text-luck-blue hover:bg-blue-100 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition">
+                        Kopi (5)
+                    </button>
+                    <button onclick="filterMenu('signature', this)" class="filter-btn bg-luck-sky text-luck-blue hover:bg-blue-100 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition">
+                        Signature (2)
+                    </button>
+                </div>
+
+                <button onclick="toggleCartModal()" class="bg-luck-blue text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full hover:bg-luck-dark transition shadow-xs">
+                    Lanjut ke Pembayaran QRIS &rarr;
+                </button>
+            </div>
+
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         HALAMAN 3: TENTANG KAMI
+    ====================================================================== -->
+    <main id="page-tentang" class="hidden flex-1 bg-white">
+        <section class="bg-luck-sky py-14 px-4 sm:px-6 border-b border-luck-border">
+            <div class="max-w-4xl mx-auto text-center space-y-4">
+                <span class="inline-block bg-white text-luck-blue border border-luck-border text-xs font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider">
+                    Profil Kedai Fiktif
+                </span>
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-gray-900">Tentang <span class="text-luck-blue">LUCK.</span></h1>
+                <p class="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+                    Kedai kopi modern yang lahir untuk menemani setiap langkah produktif maupun waktu santai Anda—hadir 24 jam penuh dengan racikan kopi dan minuman <em>creamy</em> yang konsisten.
+                </p>
+            </div>
+        </section>
+
+        <section class="py-16 px-4 sm:px-6 max-w-5xl mx-auto space-y-12">
+            <div class="bg-white border border-luck-border rounded-3xl p-8 md:p-10 space-y-4 shadow-sm">
+                <h2 class="text-2xl font-extrabold text-gray-900">Filosofi Semanggi Biru LUCK.</h2>
+                <p class="text-gray-600 leading-relaxed text-sm sm:text-base">
+                    Terinspirasi dari simbol daun semanggi berdaun empat yang melambangkan keberuntungan, <strong>LUCK.</strong> percaya bahwa secangkir minuman yang diracik dengan sepenuh hati dapat mengubah suasana hari menjadi lebih baik. Kami memadukan estetika biru kobalt yang segar dengan sistem pemesanan mandiri dari meja melalui scan barcode dan pembayaran QRIS.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white border border-luck-border rounded-2xl p-6 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-luck-sky text-luck-blue flex items-center justify-center font-extrabold text-lg mb-4">24H</div>
+                    <h3 class="text-lg font-extrabold text-gray-900 mb-2">Operasional 24 Jam (contoh)</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Siap melayani kebutuhan kafein pagi hari maupun teman diskusi larut malam setiap hari tanpa libur (contoh).</p>
+                </div>
+
+                <div class="bg-white border border-luck-border rounded-2xl p-6 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-luck-sky text-luck-blue flex items-center justify-center font-extrabold text-lg mb-4">QR</div>
+                    <h3 class="text-lg font-extrabold text-gray-900 mb-2">Barcode Meja & QRIS (contoh)</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Scan barcode meja, pesan mandiri, bayar via QRIS simulasi, dan pesanan langsung masuk ke layar kasir & barista (contoh).</p>
+                </div>
+
+                <div class="bg-white border border-luck-border rounded-2xl p-6 shadow-sm">
+                    <div class="w-11 h-11 rounded-xl bg-luck-sky text-luck-blue flex items-center justify-center font-extrabold text-lg mb-4">⚡</div>
+                    <h3 class="text-lg font-extrabold text-gray-900 mb-2">Ruang Kerja Nyaman (contoh)</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">Dilengkapi stopkontak di setiap sudut meja dan koneksi Wi-Fi berkecepatan tinggi untuk mahasiswa & pekerja (contoh).</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-4 pt-2">
+                <button onclick="navigateTo('menu')" class="bg-luck-blue hover:bg-luck-dark text-white font-bold py-3.5 px-7 rounded-full transition">Jelajahi Menu Kami</button>
+                <button onclick="navigateTo('lokasi')" class="bg-luck-sky hover:bg-blue-100 text-luck-blue font-bold py-3.5 px-7 rounded-full transition">Lihat Lokasi Kedai</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         HALAMAN 4: LOKASI & JAM OPERASIONAL (24 JAM)
+    ====================================================================== -->
+    <main id="page-lokasi" class="hidden flex-1 bg-white">
+        <section class="bg-luck-sky py-14 px-4 sm:px-6 border-b border-luck-border">
+            <div class="max-w-4xl mx-auto text-center space-y-4">
+                <span class="inline-block bg-white text-luck-blue border border-luck-border text-xs font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wider">Kunjungi Kedai Kami</span>
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-gray-900">Lokasi & <span class="text-luck-blue">Jam Buka</span></h1>
+                <p class="text-gray-600 text-base sm:text-lg max-w-2xl mx-auto">Pintu kami selalu terbuka 24 jam setiap hari untuk menemani aktivitas Anda (informasi di bawah bersifat rekaan).</p>
+            </div>
+        </section>
+
+        <section class="py-16 px-4 sm:px-6 max-w-5xl mx-auto">
+            <div class="grid md:grid-cols-12 gap-8 items-stretch">
+                <div class="md:col-span-7 bg-white border border-luck-border rounded-3xl p-8 space-y-6 shadow-sm">
+                    <div class="inline-flex items-center gap-2 bg-luck-sky text-luck-blue px-3.5 py-1.5 rounded-full text-xs font-extrabold">
+                        <span class="w-2 h-2 rounded-full bg-luck-blue animate-ping"></span>
+                        <span>STATUS: BUKA 24 JAM (contoh)</span>
+                    </div>
+
+                    <div class="space-y-5 text-sm sm:text-base">
+                        <div class="border-b border-gray-100 pb-4">
+                            <h2 class="font-extrabold text-luck-blue text-xs uppercase tracking-wider mb-1">Alamat Gerai Utama (contoh)</h2>
+                            <p class="font-bold text-gray-900 text-lg">LUCK. Coffee Flagship Store</p>
+                            <p class="text-gray-600 mt-1">Jl. Merdeka Raya No. 88, Kecamatan Tingkir, Kota Salatiga, Jawa Tengah 50741 <span class="text-xs text-gray-400">(contoh)</span></p>
+                        </div>
+
+                        <div class="border-b border-gray-100 pb-4">
+                            <h2 class="font-extrabold text-luck-blue text-xs uppercase tracking-wider mb-1">Jam Operasional (contoh)</h2>
+                            <p class="font-bold text-gray-900">Senin – Minggu: Buka 24 Jam Nonstop <span class="text-xs font-normal text-gray-500">(contoh)</span></p>
+                            <p class="text-xs text-gray-500 mt-1">Layanan dine-in self-order dan takeaway tersedia sepanjang hari dan malam (contoh).</p>
+                        </div>
+
+                        <div>
+                            <h2 class="font-extrabold text-luck-blue text-xs uppercase tracking-wider mb-1">Kontak Informasi Rekaan (contoh)</h2>
+                            <p class="text-gray-700">Email: halo@luckcoffee-fiktif.example <span class="text-xs text-gray-400">(contoh)</span></p>
+                            <p class="text-xs text-gray-500 mt-1">*Sesuai ketentuan proyek, website ini tidak mencantumkan nomor WhatsApp, nomor rekening, maupun kode QR pembayaran sungguhan.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md:col-span-5 bg-luck-sky border border-luck-border rounded-3xl p-6 flex flex-col justify-between text-center">
+                    <div class="bg-white rounded-2xl p-6 border border-luck-border flex-1 flex flex-col items-center justify-center space-y-3">
+                        <div class="w-14 h-14 rounded-2xl bg-luck-blue text-white flex items-center justify-center shadow-md">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-extrabold text-gray-900">Area Pusat Kota Salatiga (contoh)</h3>
+                        <p class="text-xs text-gray-500 leading-relaxed">Berjarak ±5 menit dari area kampus dan pusat aktivitas kota, dengan area parkir luas untuk motor & mobil (contoh).</p>
+                    </div>
+
+                    <button onclick="navigateTo('menu')" class="mt-5 w-full bg-luck-blue hover:bg-luck-dark text-white font-bold py-3.5 px-6 rounded-xl transition">Pesan Simulasi Menu Sekarang</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         HALAMAN 5: HALAMAN TERIMA KASIH + ANTREAN KASIR/BARISTA & PAGER
+    ====================================================================== -->
+    <main id="page-terimakasih" class="hidden flex-1 bg-luck-sky/50 flex items-center justify-center py-14 px-4 sm:px-6">
+        <div class="max-w-lg w-full bg-white border-2 border-luck-blue rounded-3xl p-7 sm:p-9 text-center shadow-xl space-y-6">
+            <div class="w-16 h-16 mx-auto rounded-full bg-luck-sky text-luck-blue flex items-center justify-center">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+
+            <div class="space-y-2">
+                <span class="inline-block bg-luck-sky text-luck-blue text-xs font-extrabold px-3 py-1 rounded-full">
+                    Kode Pesanan: <span id="order-code">#LCK-2401 (contoh)</span>
+                </span>
+                <h1 class="text-3xl font-extrabold text-gray-900">Terima Kasih!</h1>
+                <p class="text-gray-600 text-sm leading-relaxed">
+                    Pembayaran <strong>QRIS (contoh)</strong> berhasil dikonfirmasi. Pesanan dari <strong>Meja <span id="thankyou-table-num">04</span></strong> otomatis terkirim ke layar <strong>Kasir & Barista LUCK. Coffee</strong>.
+                </p>
+            </div>
+
+            <!-- Status Alur Terkirim ke Kasir & Barista -->
+            <div class="bg-luck-sky border border-luck-border rounded-2xl p-3.5 text-left space-y-1.5 text-xs">
+                <div class="flex items-center justify-between font-bold text-luck-blue">
+                    <span>✓ 1. Pembayaran QRIS (contoh)</span>
+                    <span>Terkonfirmasi</span>
+                </div>
+                <div class="flex items-center justify-between font-bold text-luck-blue">
+                    <span>✓ 2. Diteruskan ke Kasir & Barista</span>
+                    <span>Diterima</span>
+                </div>
+            </div>
+
+            <!-- Wireless Pager Digital -->
+            <div id="pager-card" class="bg-luck-blue text-white rounded-2xl p-6 space-y-2 transition">
+                <p class="text-[11px] uppercase tracking-widest text-blue-200 font-bold">Nomor Wireless Pager (contoh)</p>
+                <p id="pager-number" class="text-5xl font-extrabold tracking-wider">#14</p>
+                <p id="pager-status-label" class="text-xs font-semibold text-blue-100">Meja 04 • Status: Sedang Diracik Barista (contoh)</p>
+                <div class="pt-3">
+                    <button onclick="simulatePagerBuzz()" class="bg-white text-luck-blue hover:bg-luck-sky text-xs font-extrabold px-4 py-2 rounded-full transition shadow-xs">
+                        Simulasikan Pager Bergetar
+                    </button>
+                </div>
+            </div>
+
+            <div id="thankyou-summary" class="bg-luck-sky rounded-2xl p-4 text-left text-xs sm:text-sm text-gray-700 space-y-1.5 border border-luck-border"></div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                <button onclick="navigateTo('menu')" class="flex-1 bg-luck-blue hover:bg-luck-dark text-white font-bold py-3.5 px-6 rounded-xl transition">Pesan Menu Lagi</button>
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLScvbvMFzsWe52rVU5g4PN33SKCFGkJBFU8v0wahLgIV7xH7SQ/viewform?usp=header" 
+                   target="_blank" 
+                   rel="noopener noreferrer"
+                   class="flex-1 bg-white hover:bg-luck-sky text-luck-blue border-2 border-luck-blue font-bold py-3.5 px-6 rounded-xl transition">
+                    Isi Kuesioner
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         FOOTER WAJIB (Tampil di Bagian Bawah Setiap Halaman)
+    ====================================================================== -->
+    <footer class="bg-luck-blue text-white mt-auto">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-8 border-b border-blue-700/60">
+                <div>
+                    <span class="text-2xl font-extrabold tracking-tight">LUCK.</span>
+                    <p class="text-blue-100 text-sm mt-1">Buka 24 Jam Nonstop • Secangkir Keberuntungan Kapan Saja (contoh)</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-4">
+                    <a href="https://docs.google.com/forms/d/e/1FAIpQLScvbvMFzsWe52rVU5g4PN33SKCFGkJBFU8v0wahLgIV7xH7SQ/viewform?usp=header" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       class="inline-flex items-center gap-2 bg-white text-luck-blue hover:bg-luck-sky font-bold text-sm px-5 py-2.5 rounded-full transition shadow-sm">
+                        <span>Isi kuesioner pengunjung</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs sm:text-sm text-blue-100">
+                <p class="font-semibold text-white text-center sm:text-left">
+                    Prototipe proyek kuliah Web Development Lab. Bisnis bersifat fiktif.
+                </p>
+                <p class="text-blue-200 text-xs">&copy; 2026 LUCK. Coffee (contoh)</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL QR BARCODE MEJA (SIMULASI SCAN DARI MEJA)
+    ====================================================================== -->
+    <div id="barcode-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-luck-border space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-3">
+                <h3 class="text-lg font-extrabold text-gray-900">QR Barcode Meja <span id="modal-barcode-table">04</span></h3>
+                <button onclick="toggleBarcodeModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center font-bold">&times;</button>
+            </div>
+
+            <p class="text-xs text-gray-600">
+                Pelanggan memindai QR Code pada stiker meja untuk membuka menu <strong>Self-Order</strong>:
+            </p>
+
+            <!-- Ilustrasi QR Code Stiker Meja (contoh) -->
+            <div class="w-40 h-40 mx-auto bg-luck-sky p-3 rounded-2xl border-2 border-luck-blue flex items-center justify-center">
+                <svg viewBox="0 0 100 100" class="w-full h-full text-luck-blue" fill="currentColor" aria-label="Barcode Meja LUCK. (contoh)">
+                    <path d="M5 5h28v28H5V5zm5 5v18h18V10H10zm5 5h8v8h-8v-8z"/>
+                    <path d="M67 5h28v28H67V5zm5 5v18h18V10H72zm5 5h8v8h-8v-8z"/>
+                    <path d="M5 67h28v28H5V67zm5 5v18h18V72H10zm5 5h8v8h-8v-8z"/>
+                    <rect x="42" y="10" width="6" height="14"/>
+                    <rect x="52" y="10" width="6" height="6"/>
+                    <rect x="10" y="42" width="14" height="6"/>
+                    <rect x="38" y="38" width="24" height="24" rx="4"/>
+                    <text x="50" y="53" font-size="7" font-weight="bold" fill="#FFFFFF" text-anchor="middle">MEJA</text>
+                    <rect x="70" y="42" width="16" height="6"/>
+                    <rect x="42" y="70" width="8" height="16"/>
+                    <rect x="66" y="68" width="12" height="12"/>
+                    <rect x="84" y="76" width="10" height="16"/>
+                </svg>
+            </div>
+
+            <p class="text-[11px] font-mono bg-gray-100 text-gray-700 py-1.5 px-3 rounded-lg">
+                URL Meja: ?meja=<span id="barcode-url-param">04</span> (contoh)
+            </p>
+
+            <button onclick="toggleBarcodeModal(); simulateScanBarcode(activeTable);" class="w-full bg-luck-blue hover:bg-luck-dark text-white font-bold py-3 rounded-xl text-sm transition">
+                Simulasikan Scan Sekarang &rarr; Ke Menu
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL KERANJANG & PEMBAYARAN QRIS (SEBELUM DIKIRIM KE KASIR/BARISTA)
+    ====================================================================== -->
+    <div id="cart-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 shadow-2xl border border-luck-border space-y-5">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-4">
+                <div>
+                    <h3 class="text-xl font-extrabold text-gray-900">Checkout Self-Order</h3>
+                    <p id="cart-table-label" class="text-xs font-bold text-luck-blue">Meja 04 (contoh) • Tanpa input data pribadi</p>
+                </div>
+                <button onclick="toggleCartModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center font-bold">&times;</button>
+            </div>
+
+            <!-- Daftar Item Pesanan -->
+            <div id="cart-items-list" class="max-h-44 overflow-y-auto space-y-3"></div>
+
+            <div id="cart-empty-msg" class="hidden bg-luck-sky text-luck-blue text-xs font-semibold p-3 rounded-xl text-center">
+                Silakan pilih minimal 1 menu terlebih dahulu sebelum membayar QRIS.
+            </div>
+
+            <!-- Metode Pembayaran QRIS Wajib Sebelum Dikirim ke Barista -->
+            <div id="qris-payment-section" class="border-t border-gray-100 pt-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-gray-700">Langkah 3: Pembayaran QRIS</span>
+                    <span class="bg-luck-sky text-luck-blue text-[11px] font-bold px-2.5 py-0.5 rounded-full">Bayar Dulu</span>
+                </div>
+
+                <label class="flex items-center justify-between p-3.5 rounded-2xl border-2 border-luck-blue bg-luck-sky/50 cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <input type="radio" name="payment_method" value="QRIS" checked class="w-4 h-4 accent-[#08479E]">
+                        <div>
+                            <p class="text-sm font-extrabold text-gray-900">QRIS <span class="text-xs font-normal text-gray-500">(contoh)</span></p>
+                            <p class="text-[11px] text-gray-600">Pesanan dikirim ke kasir & barista setelah bayar QRIS</p>
+                        </div>
+                    </div>
+                    <span class="bg-luck-blue text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg tracking-wider">QRIS</span>
+                </label>
+
+                <!-- Kotak Kode QRIS Simulasi -->
+                <div class="bg-white border border-luck-border rounded-2xl p-4 text-center space-y-2 shadow-xs">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-gray-500 border-b border-gray-100 pb-2">
+                        <span>QRIS • LUCK. COFFEE</span>
+                        <span class="text-luck-blue">SIMULASI (contoh)</span>
+                    </div>
+                    
+                    <div class="w-32 h-32 mx-auto bg-white p-2 rounded-xl border border-gray-200 flex items-center justify-center">
+                        <svg viewBox="0 0 100 100" class="w-full h-full text-gray-900" fill="currentColor" aria-label="Ilustrasi QRIS Simulasi (contoh)">
+                            <path d="M5 5h28v28H5V5zm5 5v18h18V10H10zm5 5h8v8h-8v-8z"/>
+                            <path d="M67 5h28v28H67V5zm5 5v18h18V10H72zm5 5h8v8h-8v-8z"/>
+                            <path d="M5 67h28v28H5V67zm5 5v18h18V72H10zm5 5h8v8h-8v-8z"/>
+                            <rect x="40" y="8" width="6" height="6"/>
+                            <rect x="52" y="8" width="6" height="12"/>
+                            <rect x="40" y="20" width="6" height="12"/>
+                            <rect x="8" y="42" width="12" height="6"/>
+                            <rect x="26" y="42" width="6" height="14"/>
+                            <rect x="40" y="40" width="20" height="20" rx="3" fill="#08479E"/>
+                            <text x="50" y="53" font-size="7" font-weight="bold" fill="#FFFFFF" text-anchor="middle">LUCK</text>
+                            <rect x="68" y="42" width="10" height="6"/>
+                            <rect x="84" y="42" width="10" height="14"/>
+                            <rect x="68" y="54" width="6" height="6"/>
+                            <rect x="40" y="68" width="6" height="10"/>
+                            <rect x="52" y="68" width="14" height="6"/>
+                            <rect x="72" y="68" width="10" height="10"/>
+                            <rect x="88" y="68" width="6" height="26"/>
+                            <rect x="40" y="86" width="16" height="8"/>
+                            <rect x="64" y="82" width="16" height="12"/>
+                        </svg>
+                    </div>
+
+                    <p class="text-xs font-bold text-gray-800">
+                        Total Bayar QRIS: <span id="qris-amount-display" class="text-luck-blue">Rp 0</span> <span class="font-normal text-gray-400">(contoh)</span>
+                    </p>
+                    <p class="text-[11px] text-gray-500 leading-snug">
+                        *Ilustrasi simulasi proyek kuliah (bukan QR pembayaran sungguhan). Klik tombol di bawah untuk menyelesaikan pembayaran QRIS dan mengirim pesanan ke kasir/barista.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Total & Tombol Konfirmasi -->
+            <div class="border-t border-gray-100 pt-4 space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm font-semibold text-gray-600">Total Estimasi <span class="text-xs">(contoh)</span></span>
+                    <span id="cart-total-price" class="text-xl font-extrabold text-luck-blue">Rp 0</span>
+                </div>
+
+                <button onclick="submitOrderToThankYouPage()" class="w-full bg-luck-blue hover:bg-luck-dark text-white font-bold py-3.5 rounded-2xl transition shadow-md">
+                    Bayar QRIS & Kirim ke Kasir / Barista
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-notif" class="fixed bottom-6 right-6 z-50 bg-luck-blue text-white px-5 py-3 rounded-2xl shadow-lg text-sm font-bold transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        Menu ditambahkan ke pesanan!
+    </div>
+
+    <script>
+        const menuItems = [
+            { id: 1, name: "Appel cloud", category: "signature", categoryLabel: "Signature", price: 25000, desc: "Perpaduan sari buah apel segar di lapisan bawah, kopi pilihan, dan cream foam lembut di atasnya (contoh).", image: "img/appel-cloud.jpeg", fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=Appel+cloud+(contoh)" },
+            { id: 2, name: "Luck oreo", category: "signature", categoryLabel: "kopi / signature", price: 26000, desc: "Susu creamy yang diblender dengan remahan biskuit cokelat hitam dan sentuhan espresso (contoh).", image: "img/luck-oreo.jpeg", fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=Luck+oreo+(contoh)" },
+            { id: 3, name: "Luck caramel", category: "coffee", categoryLabel: "Kopi", price: 25000, desc: "Kopi susu house blend dengan lelehan saus karamel manis legit di dinding gelas (contoh).", image: "img/luck-caramel.jpeg", fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=Luck+caramel+(contoh)" },
+            { id: 4, name: "Luck palm", category: "coffee", categoryLabel: "Kopi", price: 23000, desc: "Kopi susu andalan LUCK. dengan campuran gula aren organik pekat yang aromatik (contoh).", image: "img/luck-palm.jpeg", fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=Luck+palm+(contoh)" },
+            { id: 5, name: "americano", category: "coffee", categoryLabel: "Kopi", price: 20000, desc: "Ekstraksi ganda biji kopi Arabika pilihan dengan es batu bening yang menyegarkan (contoh).", image: "img/americano.jpeg", fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=americano+(contoh)" },
+            { id: 6, name: "Luck vanilla", category: "coffee", categoryLabel: "Kopi", price: 24000, desc: "Lapisan espresso pekat berpadu dengan susu vanila putih lembut yang menenangkan (contoh).", image: "img/luck-vanilla.jpeg", fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=Luck+vanilla+(contoh)" },
+            { id: 7, name: "Luck butterscotch", category: "coffee", categoryLabel: "Kopi", price: 26000, desc: "Kopi susu creamy dengan cita rasa gurih-manis butterscotch dan taburan remah renyah (contoh).", image: "img/luck-butterscotch.jpeg", fallback: "https://placehold.co/600x750/08479E/FFFFFF?text=Luck+butterscotch+(contoh)" }
+        ];
+
+        let cart = [];
+        let activeTable = "04";
+
+        function initTableFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            const mejaParam = params.get("meja");
+            if (mejaParam) {
+                activeTable = mejaParam.padStart(2, "0");
+                const selector = document.getElementById("table-selector");
+                if (selector) selector.value = activeTable;
+                updateTableLabels();
+                navigateTo('menu');
+                return;
+            }
+            updateTableLabels();
+        }
+
+        function simulateScanBarcode(tableNum) {
+            activeTable = tableNum;
+            const selector = document.getElementById("table-selector");
+            if (selector) selector.value = activeTable;
+            updateTableLabels();
+            navigateTo('menu');
+            showToast(`Barcode Meja ${activeTable} berhasil dipindai! Silakan pilih menu.`);
+        }
+
+        function updateTableLabels() {
+            document.getElementById("table-status-banner").innerText = `Barcode Meja Terdeteksi • Meja ${activeTable} (contoh)`;
+            document.getElementById("menu-table-indicator").innerText = `Meja ${activeTable} (contoh)`;
+            document.getElementById("cart-table-label").innerText = `Meja ${activeTable} (contoh) • Tanpa input data pribadi`;
+            document.getElementById("modal-barcode-table").innerText = activeTable;
+            document.getElementById("barcode-url-param").innerText = activeTable;
+        }
+
+        function toggleBarcodeModal() {
+            const modal = document.getElementById('barcode-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function renderMenuGrid(filter = 'all') {
+            const grid = document.getElementById('menu-grid');
+            const filtered = filter === 'all' ? menuItems : menuItems.filter(item => item.category === filter);
+
+            grid.innerHTML = filtered.map(item => `
+                <article class="bg-white border border-luck-border rounded-3xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                    <div class="relative aspect-[4/5] bg-sky-500 overflow-hidden">
+                        <img src="${item.image}" alt="${item.name} (contoh)" onerror="this.src='${item.fallback}'" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 bg-luck-blue text-white text-[11px] font-bold px-3 py-1 rounded-full">${item.categoryLabel}</span>
+                        <span class="absolute bottom-2.5 right-2.5 bg-white/90 text-gray-700 text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Foto (contoh)</span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-gray-900">${item.name}</h3>
+                            <p class="text-xs sm:text-sm text-gray-600 mt-1.5 leading-relaxed">${item.desc}</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100">
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Level Es</label>
+                                <select id="ice-${item.id}" class="w-full text-xs bg-luck-sky border border-luck-border rounded-lg px-2 py-1.5 font-semibold text-gray-800 focus:outline-none">
+                                    <option value="Normal Ice">Normal Ice</option>
+                                    <option value="Less Ice">Less Ice</option>
+                                    <option value="Extra Ice">Extra Ice</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Level Gula</label>
+                                <select id="sugar-${item.id}" class="w-full text-xs bg-luck-sky border border-luck-border rounded-lg px-2 py-1.5 font-semibold text-gray-800 focus:outline-none">
+                                    <option value="Normal Sugar">Normal Sugar</option>
+                                    <option value="Less Sugar">Less Sugar</option>
+                                    <option value="No Sugar">No Sugar</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-base font-extrabold text-luck-blue">Rp ${item.price.toLocaleString('id-ID')}</p>
+                                <p class="text-[11px] text-gray-400">Harga (contoh)</p>
+                            </div>
+                            <button onclick="addToCart(${item.id})" class="bg-luck-sky hover:bg-luck-blue text-luck-blue hover:text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">+ Tambah</button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function filterMenu(category, btnEl) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-luck-blue', 'text-white');
+                btn.classList.add('bg-luck-sky', 'text-luck-blue');
+            });
+            btnEl.classList.remove('bg-luck-sky', 'text-luck-blue');
+            btnEl.classList.add('bg-luck-blue', 'text-white');
+            renderMenuGrid(category);
+        }
+
+        function addToCart(id) {
+            const product = menuItems.find(m => m.id === id);
+            const ice = document.getElementById(`ice-${id}`)?.value || "Normal Ice";
+            const sugar = document.getElementById(`sugar-${id}`)?.value || "Normal Sugar";
+            const variantKey = `${id}-${ice}-${sugar}`;
+
+            const existing = cart.find(c => c.variantKey === variantKey);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...product, variantKey, ice, sugar, qty: 1 });
+            }
+            updateCartUI();
+            showToast(`"${product.name}" (${ice}, ${sugar}) ditambahkan`);
+        }
+
+        function changeQty(variantKey, delta) {
+            const index = cart.findIndex(c => c.variantKey === variantKey);
+            if (index === -1) return;
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+            document.getElementById('cart-badge').innerText = totalQty;
+
+            const listEl = document.getElementById('cart-items-list');
+            const totalEl = document.getElementById('cart-total-price');
+            const qrisAmountEl = document.getElementById('qris-amount-display');
+            const emptyMsg = document.getElementById('cart-empty-msg');
+
+            if (cart.length === 0) {
+                listEl.innerHTML = `<p class="text-sm text-gray-500 text-center py-6">Keranjang pesanan masih kosong.</p>`;
+                totalEl.innerText = 'Rp 0';
+                if (qrisAmountEl) qrisAmountEl.innerText = 'Rp 0';
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            let totalPrice = 0;
+
+            listEl.innerHTML = cart.map(item => {
+                const subtotal = item.price * item.qty;
+                totalPrice += subtotal;
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-luck-sky/60 p-3 rounded-2xl border border-luck-border">
+                        <div>
+                            <p class="font-bold text-sm text-gray-900">${item.name}</p>
+                            <p class="text-[11px] text-gray-500">${item.ice} • ${item.sugar}</p>
+                            <p class="text-xs text-luck-blue font-semibold mt-0.5">Rp ${item.price.toLocaleString('id-ID')} (contoh)</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty('${item.variantKey}', -1)" class="w-7 h-7 rounded-lg bg-white border border-luck-border text-luck-blue font-bold hover:bg-luck-blue hover:text-white transition">-</button>
+                            <span class="text-sm font-extrabold w-5 text-center">${item.qty}</span>
+                            <button onclick="changeQty('${item.variantKey}', 1)" class="w-7 h-7 rounded-lg bg-white border border-luck-border text-luck-blue font-bold hover:bg-luck-blue hover:text-white transition">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const formattedTotal = `Rp ${totalPrice.toLocaleString('id-ID')}`;
+            totalEl.innerText = formattedTotal;
+            if (qrisAmountEl) qrisAmountEl.innerText = formattedTotal;
+        }
+
+        function toggleCartModal() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden');
+            modal.classList.toggle('flex');
+        }
+
+        function submitOrderToThankYouPage() {
+            if (cart.length === 0) {
+                document.getElementById('cart-empty-msg').classList.remove('hidden');
+                return;
+            }
+
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            const pagerNum = String(Math.floor(Math.random() * 30) + 1).padStart(2, '0');
+            document.getElementById('order-code').innerText = `#LCK-${randomNum} (contoh)`;
+            document.getElementById('thankyou-table-num').innerText = activeTable;
+            document.getElementById('pager-number').innerText = `#${pagerNum}`;
+            document.getElementById('pager-status-label').innerText = `Meja ${activeTable} • Status: Sedang Diracik Barista (contoh)`;
+
+            let total = 0;
+            const summaryHTML = cart.map(item => {
+                const sub = item.price * item.qty;
+                total += sub;
+                return `<div class="flex justify-between gap-2">
+                    <span>${item.qty}x ${item.name} <span class="text-[11px] text-gray-500">(${item.ice}, ${item.sugar})</span></span>
+                    <span class="font-bold whitespace-nowrap">Rp ${sub.toLocaleString('id-ID')} (contoh)</span>
+                </div>`;
+            }).join('');
+
+            document.getElementById('thankyou-summary').innerHTML = `
+                <div class="flex justify-between items-center border-b border-luck-border pb-1.5 mb-2">
+                    <p class="font-extrabold text-luck-blue">Ringkasan Meja ${activeTable}</p>
+                    <span class="bg-luck-blue text-white text-[10px] font-bold px-2 py-0.5 rounded-md">QRIS Lunas (contoh)</span>
+                </div>
+                ${summaryHTML}
+                <div class="flex justify-between border-t border-luck-border pt-2 mt-2 font-extrabold text-gray-900">
+                    <span>Total Dibayar (QRIS)</span>
+                    <span>Rp ${total.toLocaleString('id-ID')} (contoh)</span>
+                </div>
+            `;
+
+            cart = [];
+            updateCartUI();
+            toggleCartModal();
+            navigateTo('terimakasih');
+        }
+
+        function simulatePagerBuzz() {
+            const card = document.getElementById('pager-card');
+            const label = document.getElementById('pager-status-label');
+            card.classList.add('pager-buzzing');
+            label.innerText = `Meja ${activeTable} • PESANAN SIAP DIAMBIL DI COUNTER! (contoh)`;
+
+            if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+            setTimeout(() => card.classList.remove('pager-buzzing'), 2500);
+        }
+
+        function navigateTo(pageName) {
+            const pages = ['beranda', 'menu', 'tentang', 'lokasi', 'terimakasih'];
+            pages.forEach(p => {
+                const pageEl = document.getElementById(`page-${p}`);
+                if (pageEl) pageEl.classList.add('hidden');
+            });
+            const targetPage = document.getElementById(`page-${pageName}`);
+            if (targetPage) targetPage.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('text-luck-blue', 'border-b-2', 'border-luck-blue');
+                link.classList.add('text-gray-600');
+            });
+            const activeLink = document.getElementById(`nav-${pageName}`);
+            if (activeLink) {
+                activeLink.classList.remove('text-gray-600');
+                activeLink.classList.add('text-luck-blue', 'border-b-2', 'border-luck-blue');
+            }
+
+            document.querySelectorAll('.mob-nav-link').forEach(link => {
+                link.classList.remove('text-luck-blue', 'bg-luck-sky');
+                link.classList.add('text-gray-700');
+            });
+            const activeMobLink = document.getElementById(`mob-nav-${pageName}`);
+            if (activeMobLink) {
+                activeMobLink.classList.remove('text-gray-700');
+                activeMobLink.classList.add('text-luck-blue', 'bg-luck-sky');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (typeof gtag === 'function') {
+                gtag('event', 'page_view', {
+                    page_title: `LUCK. - ${pageName.toUpperCase()}`,
+                    page_location: `${window.location.origin}/#${pageName}`
+                });
+            }
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-notif');
+            toast.innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2000);
+        }
+
+        renderMenuGrid();
+        updateCartUI();
+        initTableFromURL();
+    </script>
+</body>
+</html>
